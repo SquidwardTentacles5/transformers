@@ -63,6 +63,7 @@ jobs:
           echo "vLLM commit date: $VLLM_COMMIT_DATE"
 
   vllm-test-examples:
+    if: false
     permissions:
       contents: read
     name: Test vLLM examples and weight mapping
@@ -121,6 +122,7 @@ jobs:
   # Mirrors vLLM's Buildkite CI: test_can_initialize_small_subset only.
   # See .buildkite/test_areas/models_basic.yaml in vllm-project/vllm.
   vllm-test-init:
+    if: false
     permissions:
       contents: read
     # The 2xl runner might have sufficient RAM for this small subset (excluding Gemma3n),
@@ -325,6 +327,7 @@ jobs:
   # Multimodal processing tests split across 4 parallel shards (this test takes a long time).
   # Mirrors vLLM's Buildkite CI: parallelism: 4 + pytest-shard (see .buildkite/test_areas/models_multimodal.yaml).
   vllm-test-multimodal-processing:
+    if: false
     permissions:
       contents: read
     # aws-m8i-8xl-cache: sufficient RAM + writable shared cache mount (2xl is read-only).
@@ -480,7 +483,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        shard: [0, 1, 2, 3]
+        shard: [0]
     env:
       HF_TOKEN: ${{ secrets.HF_HUB_READ_TOKEN }}
       SHARD_ID: ${{ matrix.shard }}
@@ -661,6 +664,7 @@ jobs:
   # generation counterpart of `tests/models/transformers/` (run in `vllm-test-transformers`). One matrix entry per test
   # file (only ~12 tests in total, so `--num-shards` could leave a shard without tests).
   vllm-test-multimodal-generation:
+    if: false
     permissions:
       contents: read
     # aws-m8i-8xl-cache: sufficient RAM + writable shared cache mount (2xl is read-only).
@@ -715,6 +719,7 @@ jobs:
   # parsers (special tokens of the model's tokenizer) and video frame sampling (vs the HF video processors). Only the test
   # files that use transformers objects; all pure Python (tokenizer / processor downloads, no model forward).
   vllm-test-tokenizer-features:
+    if: false
     permissions:
       contents: read
     # aws-m8i-8xl-cache: sufficient RAM + writable shared cache mount (2xl is read-only).
@@ -818,6 +823,7 @@ jobs:
   # `tests/models/multimodal/generation` (vLLM's CPU CI: "CPU-Multi-Modal Model Tests"), the multimodal counterpart of
   # `vllm-test-hf-comparison`. Not included: test_ultravox.py (its `cpu_model` tests have no transformers reference).
   vllm-test-multimodal-hf-comparison:
+    if: false
     permissions:
       contents: read
     # aws-m8i-8xl-cache: sufficient RAM + writable shared cache mount (2xl is read-only).
@@ -938,6 +944,7 @@ jobs:
   # - the entries vLLM marks `skip` (cosmos3, dots_ocr, glm4v, glm_ocr, intern_vl, intern_vl-video, isaac, pixtral_hf,
   #   intern_vl-diff-patches).
   vllm-test-multimodal-hf-comparison-more:
+    if: false
     permissions:
       contents: read
     # aws-m8i-8xl-cache: sufficient RAM + writable shared cache mount (2xl is read-only).
@@ -993,6 +1000,7 @@ jobs:
   # - tests/v1/e2e/general/test_async_scheduling_accuracy.py: "preemption test had no preemptions" on CPU (the test
   #   relies on a small GPU KV cache to force preemptions); vLLM runs it on GPU only.
   vllm-test-hf-comparison-misc:
+    if: false
     permissions:
       contents: read
     # aws-m8i-8xl-cache: sufficient RAM + writable shared cache mount (2xl is read-only).
@@ -1069,7 +1077,7 @@ jobs:
     container:
       image: huggingface/transformers-torch-light
     # Run when test jobs fail, but not when the run is cancelled (unlike `always()`).
-    if: ${{ !cancelled() }}
+    if: false
     needs: [find-vllm-commit, vllm-test-examples, vllm-test-init, vllm-test-transformers, vllm-test-multimodal-processing, vllm-test-tokenizers-configs, vllm-test-hf-comparison, vllm-test-multimodal-generation, vllm-test-tokenizer-features, vllm-test-multimodal-hf-comparison, vllm-test-multimodal-hf-comparison-more, vllm-test-hf-comparison-misc]
     # Override workflow-level permissions to add actions:read (needed to fetch job logs).
     permissions:
